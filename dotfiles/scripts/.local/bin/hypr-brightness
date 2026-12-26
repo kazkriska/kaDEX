@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Backlight brightness control with Dunst progress-bar OSD
+set -euo pipefail
+
+action="${1:-}"
+STEP="5%"
+
+case "$action" in
+    up)   brightnessctl -q set "+${STEP}" ;;
+    down) brightnessctl -q -n 1% set "${STEP}-" ;;
+    *)
+        echo "Usage: hypr-brightness {up|down}" >&2
+        exit 1
+        ;;
+esac
+
+pct="$(brightnessctl -m | awk -F, '{ gsub(/%/, "", $4); print $4 }')"
+notify-send -a "osd" -h string:x-canonical-private-synchronous:brightness -h "int:value:${pct}" -u low "Brightness" "${pct}%"

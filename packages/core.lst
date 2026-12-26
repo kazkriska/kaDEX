@@ -1,0 +1,90 @@
+# kaDEX Core Packages (Official Arch Repositories)
+# Installed by default on a fresh minimal Arch Linux install.
+
+# --- Session & Display Manager ---
+uwsm
+greetd
+greetd-tuigreet
+stow
+
+# --- Hyprland & Wayland Core ---
+hyprland
+lua
+hyprlock
+hypridle
+hyprsunset
+hyprpicker
+hyprpolkitagent
+xdg-desktop-portal-hyprland
+xdg-desktop-portal-gtk
+xdg-user-dirs
+xdg-utils
+
+# --- Desktop UI, Capture & Clipboard ---
+waybar
+rofi
+rofi-calc
+dunst
+libnotify
+grim
+slurp
+satty
+cliphist
+wl-clipboard
+wl-clip-persist
+jq
+pacman-contrib
+
+# --- Audio (PipeWire + WirePlumber) ---
+pipewire
+pipewire-alsa
+pipewire-audio
+pipewire-jack
+pipewire-pulse
+gst-plugin-pipewire
+wireplumber
+pavucontrol
+playerctl
+brightnessctl
+
+# --- Networking, Bluetooth & Removable Media ---
+networkmanager
+network-manager-applet
+bluez
+bluez-utils
+blueman
+udiskie
+
+# --- GTK & Qt6 Theming (No Qt5) ---
+nwg-look
+nwg-displays
+qt6ct
+kvantum
+qt6-wayland
+
+# --- Shell, Terminals, File Managers & Core Media ---
+fish
+wezterm
+kitty
+yazi
+thunar
+neovim
+btop
+fzf
+eza
+bat
+fd
+ripgrep
+unzip
+7zip
+imv
+mpv
+firefox
+
+# --- Fonts ---
+ttf-cascadia-code-nerd
+ttf-jetbrains-mono-nerd
+cantarell-fonts
+noto-fonts
+noto-fonts-emoji
+noto-fonts-cjk

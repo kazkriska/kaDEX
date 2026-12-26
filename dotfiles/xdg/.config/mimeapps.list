@@ -1,0 +1,40 @@
+[Default Applications]
+# Web Browser
+text/html=firefox.desktop
+x-scheme-handler/http=firefox.desktop
+x-scheme-handler/https=firefox.desktop
+x-scheme-handler/about=firefox.desktop
+x-scheme-handler/unknown=firefox.desktop
+application/xhtml+xml=firefox.desktop
+
+# File Manager (Thunar GUI; Yazi is bound to SUPER+E)
+inode/directory=thunar.desktop
+
+# Image Viewer (imv)
+image/png=imv.desktop
+image/jpeg=imv.desktop
+image/webp=imv.desktop
+image/gif=imv.desktop
+image/bmp=imv.desktop
+image/svg+xml=imv.desktop
+
+# Video & Audio (mpv)
+video/mp4=mpv.desktop
+video/x-matroska=mpv.desktop
+video/webm=mpv.desktop
+video/quicktime=mpv.desktop
+audio/mpeg=mpv.desktop
+audio/flac=mpv.desktop
+audio/ogg=mpv.desktop
+audio/wav=mpv.desktop
+
+# Documents & Text
+application/pdf=firefox.desktop
+text/plain=nvim.desktop
+text/markdown=nvim.desktop
+
+# Preserved App Handlers
+x-scheme-handler/tg=userapp-AyuGram Desktop-1R25U3.desktop
+x-scheme-handler/tonsite=userapp-AyuGram Desktop-1OX5U3.desktop
+x-scheme-handler/antigravity=antigravity.desktop
+x-scheme-handler/dsh=deepseek-ai-dsh-desktop.desktop

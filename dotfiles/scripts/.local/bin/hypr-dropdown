@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Native Hyprland dropdown terminal using special:console workspace (replaces pyprland)
+set -euo pipefail
+
+if ! hyprctl clients -j | jq -e '.[] | select(.class == "console-dropdown")' >/dev/null 2>&1; then
+    uwsm app -- kitty --class console-dropdown >/dev/null 2>&1 &
+    # Wait briefly for window rule to place it in special:console before toggling
+    for _ in 1 2 3 4 5 6 7 8 9 10; do
+        sleep 0.08
+        if hyprctl clients -j | jq -e '.[] | select(.class == "console-dropdown")' >/dev/null 2>&1; then
+            break
+        fi
+    done
+fi
+
+hyprctl dispatch togglespecialworkspace console >/dev/null

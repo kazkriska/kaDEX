@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# WirePlumber (wpctl) volume & mic control with Dunst progress-bar OSD
+set -euo pipefail
+
+action="${1:-}"
+STEP="5%"
+
+case "$action" in
+    up)
+        wpctl set-mute @DEFAULT_AUDIO_SINK@ 0
+        wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ "${STEP}+"
+        ;;
+    down)
+        wpctl set-volume @DEFAULT_AUDIO_SINK@ "${STEP}-"
+        ;;
+    mute)
+        wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
+        ;;
+    mic-mute)
+        wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle
+        state="$(wpctl get-volume @DEFAULT_AUDIO_SOURCE@)"
+        if [[ "$state" == *"[MUTED]"* ]]; then
+            notify-send -a "osd" -h string:x-canonical-private-synchronous:mic -u low "Microphone" "Muted"
+        else
+            notify-send -a "osd" -h string:x-canonical-private-synchronous:mic -u low "Microphone" "Active"
+        fi
+        exit 0
+        ;;
+    *)
+        echo "Usage: hypr-volume {up|down|mute|mic-mute}" >&2
+        exit 1
+        ;;
+esac
+
+vol_raw="$(wpctl get-volume @DEFAULT_AUDIO_SINK@)"
+vol_pct="$(awk '{ printf "%.0f", $2 * 100 }' <<<"$vol_raw")"
+
+if [[ "$vol_raw" == *"[MUTED]"* ]]; then
+    notify-send -a "osd" -h string:x-canonical-private-synchronous:volume -h int:value:0 -u low "Volume" "Muted"
+else
+    notify-send -a "osd" -h string:x-canonical-private-synchronous:volume -h "int:value:${vol_pct}" -u low "Volume" "${vol_pct}%"
+fi

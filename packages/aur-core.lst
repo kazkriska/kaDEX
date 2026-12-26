@@ -1,0 +1,6 @@
+# kaDEX Core AUR Packages (installed via paru)
+# Required for wallpaper daemon, cursor theme, and icon theme.
+
+awww
+bibata-cursor-theme-bin
+tela-circle-icon-theme-blue

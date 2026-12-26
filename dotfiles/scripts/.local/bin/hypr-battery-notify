@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Minimal low/critical battery notification daemon (replaces HyDE batterynotify.lua)
+set -euo pipefail
+
+BAT="$(find /sys/class/power_supply -maxdepth 1 -name 'BAT*' | head -n1)"
+[[ -z "$BAT" ]] && exit 0
+
+notified_low=0
+notified_crit=0
+
+while true; do
+    cap="$(<"$BAT/capacity")"
+    status="$(<"$BAT/status")"
+
+    if [[ "$status" == "Discharging" ]]; then
+        if (( cap <= 10 && notified_crit == 0 )); then
+            notify-send -u critical -a "battery" "Battery Critical (${cap}%)" "Plug in charger immediately."
+            notified_crit=1
+            notified_low=1
+        elif (( cap <= 20 && notified_low == 0 )); then
+            notify-send -u normal -a "battery" "Battery Low (${cap}%)" "Consider plugging in your charger."
+            notified_low=1
+        fi
+    else
+        notified_low=0
+        notified_crit=0
+    fi
+    sleep 60
+done

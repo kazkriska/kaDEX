@@ -1,0 +1,51 @@
+# kaDEX Personal & Optional Apps (Official Repos + AUR via paru)
+# Skipped when running: ./install.sh --core-only
+
+# --- Browsers & Comms ---
+chromium
+tor-browser-bin
+ayugram-desktop-git
+signal-desktop
+
+# --- Productivity, Notes & Media ---
+obsidian
+shotcut
+ark
+filelight
+gnome-disk-utility
+balena-etcher
+
+# --- Dev, Containers & Git ---
+visual-studio-code-bin
+antigravity
+deepseek-harness-desktop
+docker
+docker-buildx
+docker-compose
+lazygit
+lazydocker
+github-cli
+tree-sitter-cli
+shellcheck
+systemctl-tui
+
+# --- Security, Networking & Homelab ---
+1password
+kleopatra
+tailscale
+remmina
+freerdp
+filezilla
+nmap
+whosthere-bin
+
+# --- Hardware, Input & Utilities ---
+ddcui
+ddcutil
+keyd
+tesseract-data-eng
+xdotool
+ydotool
+wtype
+wev
+evtest

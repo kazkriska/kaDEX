@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# Standalone screenshot helper using grim + slurp + satty
+set -euo pipefail
+
+SAVE_DIR="${XDG_PICTURES_DIR:-$HOME/Pictures}/Screenshots"
+mkdir -p "$SAVE_DIR"
+STAMP="$(date +'%Y-%m-%d_%H-%M-%S')"
+OUT="$SAVE_DIR/screenshot_${STAMP}.png"
+
+mode="${1:-snip}"
+
+case "$mode" in
+    snip)
+        geom="$(slurp)" || exit 0
+        grim -g "$geom" - | satty --filename - --output-filename "$OUT" --copy-command wl-copy
+        ;;
+    freeze)
+        # Freeze the Wayland screen cleanly with hyprpicker while selecting region
+        hyprpicker -r -z >/dev/null 2>&1 &
+        picker_pid=$!
+        trap 'kill "$picker_pid" 2>/dev/null || true' EXIT
+        sleep 0.15
+        geom="$(slurp)" || exit 0
+        grim -g "$geom" - | satty --filename - --output-filename "$OUT" --copy-command wl-copy
+        ;;
+    monitor)
+        mon="$(hyprctl monitors -j | jq -r '.[] | select(.focused) | .name')"
+        grim -o "$mon" "$OUT"
+        wl-copy <"$OUT"
+        notify-send -a "screenshot" -i "$OUT" "Screenshot Saved" "$OUT (copied to clipboard)"
+        ;;
+    full)
+        grim "$OUT"
+        wl-copy <"$OUT"
+        notify-send -a "screenshot" -i "$OUT" "Full Screenshot Saved" "$OUT (copied to clipboard)"
+        ;;
+    *)
+        echo "Usage: hypr-screenshot {snip|freeze|monitor|full}" >&2
+        exit 1
+        ;;
+esac

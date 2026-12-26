@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Standalone Rofi Power Menu (replaces wlogout)
+set -euo pipefail
+
+pkill -x rofi && exit 0
+
+options="󰌾  Lock\n󰤄  Suspend\n󰍃  Logout\n󰜉  Reboot\n⏻  Shutdown"
+choice="$(printf '%b' "$options" | rofi -dmenu -i -p "Power" -theme-str 'window { width: 260px; } listview { lines: 5; }')" || exit 0
+
+case "$choice" in
+    *Lock)     hyprlock ;;
+    *Suspend)  systemctl suspend ;;
+    *Logout)   uwsm stop || hyprctl dispatch exit ;;
+    *Reboot)   systemctl reboot ;;
+    *Shutdown) systemctl poweroff ;;
+esac

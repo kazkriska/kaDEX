@@ -1,0 +1,216 @@
+{
+  "layer": "top",
+  "position": "top",
+  "output": ["*"],
+  "height": 32,
+  "exclusive": true,
+  "passthrough": false,
+  "reload_style_on_change": true,
+
+  "modules-left": [
+    "group/pill#left1",
+    "group/pill#left2",
+    "group/pill#left3"
+  ],
+  "modules-center": [
+    "group/pill#center"
+  ],
+  "modules-right": [
+    "group/pill#right1",
+    "group/pill#right2",
+    "group/pill#right3"
+  ],
+
+  "group/pill#left1": {
+    "orientation": "horizontal",
+    "modules": ["cpu", "memory", "temperature"]
+  },
+  "group/pill#left2": {
+    "orientation": "horizontal",
+    "modules": ["idle_inhibitor", "group/datetime"]
+  },
+  "group/datetime": {
+    "orientation": "horizontal",
+    "modules": ["clock#date", "clock#time"]
+  },
+  "group/pill#left3": {
+    "orientation": "horizontal",
+    "modules": ["hyprland/workspaces"]
+  },
+  "group/pill#center": {
+    "orientation": "horizontal",
+    "modules": ["wlr/taskbar", "hyprland/window"]
+  },
+  "group/pill#right1": {
+    "orientation": "horizontal",
+    "modules": [
+      "backlight",
+      "network",
+      "pulseaudio",
+      "pulseaudio#microphone",
+      "custom/updates"
+    ]
+  },
+  "group/pill#right2": {
+    "orientation": "horizontal",
+    "modules": ["privacy", "tray", "battery"]
+  },
+  "group/pill#right3": {
+    "orientation": "horizontal",
+    "modules": ["custom/mode", "custom/power"]
+  },
+
+  "cpu": {
+    "interval": 5,
+    "format": "󰍛 {usage}%",
+    "tooltip": true
+  },
+  "memory": {
+    "interval": 5,
+    "format": "󰘚 {percentage}%",
+    "tooltip-format": "{used:0.1f}G / {total:0.1f}G"
+  },
+  "temperature": {
+    "interval": 5,
+    "critical-threshold": 82,
+    "format": " {temperatureC}°C",
+    "format-critical": " {temperatureC}°C"
+  },
+
+  "idle_inhibitor": {
+    "format": "{icon}",
+    "format-icons": {
+      "activated": "",
+      "deactivated": ""
+    },
+    "tooltip-format-activated": "Idle inhibitor ON",
+    "tooltip-format-deactivated": "Idle inhibitor OFF"
+  },
+
+  "clock#date": {
+    "format": "{:%a %d}",
+    "tooltip": true,
+    "tooltip-format": "<tt><small>{calendar}</small></tt>",
+    "calendar": {
+      "mode": "month",
+      "weeks-pos": "right",
+      "on-scroll": 0,
+      "format": {
+        "months": "<span color='#69adf4'><b>{}</b></span>",
+        "days": "<span color='#d2dff2'>{}</span>",
+        "weeks": "<span color='#7a8bc2'>W{}</span>",
+        "weekdays": "<span color='#c9a227'><b>{}</b></span>",
+        "today": "<span color='#3b82f6'><b><u>{}</u></b></span>"
+      }
+    }
+  },
+  "clock#time": {
+    "format": "{:%H:%M}",
+    "tooltip": true,
+    "tooltip-format": "<tt><small>{calendar}</small></tt>",
+    "calendar": {
+      "mode": "month",
+      "weeks-pos": "right",
+      "on-scroll": 0,
+      "format": {
+        "months": "<span color='#69adf4'><b>{}</b></span>",
+        "days": "<span color='#d2dff2'>{}</span>",
+        "weeks": "<span color='#7a8bc2'>W{}</span>",
+        "weekdays": "<span color='#c9a227'><b>{}</b></span>",
+        "today": "<span color='#3b82f6'><b><u>{}</u></b></span>"
+      }
+    }
+  },
+
+  "hyprland/workspaces": {
+    "format": "{name}",
+    "on-click": "activate",
+    "sort-by-number": true
+  },
+
+  "wlr/taskbar": {
+    "format": "{icon}",
+    "icon-size": 15,
+    "tooltip-format": "{title}",
+    "on-click": "activate",
+    "on-click-middle": "close"
+  },
+  "hyprland/window": {
+    "format": "{title}",
+    "max-length": 36,
+    "separate-outputs": true
+  },
+
+  "backlight": {
+    "format": "{icon} {percent}%",
+    "format-icons": ["󰃞", "󰃟", "󰃠"],
+    "on-scroll-up": "hypr-brightness up",
+    "on-scroll-down": "hypr-brightness down"
+  },
+  "network": {
+    "format-wifi": "󰤨 {signalStrength}%",
+    "format-ethernet": "󰈀",
+    "format-disconnected": "󰤭",
+    "tooltip-format-wifi": "{essid} ({ipaddr})",
+    "tooltip-format-ethernet": "{ifname} ({ipaddr})"
+  },
+  "pulseaudio": {
+    "format": "{icon} {volume}%",
+    "format-muted": "󰝟",
+    "format-icons": {
+      "headphone": "󰋋",
+      "default": ["󰕿", "󰖀", "󰕾"]
+    },
+    "on-click": "hypr-volume mute",
+    "on-click-right": "uwsm app -- pavucontrol",
+    "on-scroll-up": "hypr-volume up",
+    "on-scroll-down": "hypr-volume down"
+  },
+  "pulseaudio#microphone": {
+    "format": "{format_source}",
+    "format-source": "",
+    "format-source-muted": "",
+    "on-click": "hypr-volume mic-mute"
+  },
+  "custom/updates": {
+    "exec": "hypr-updates",
+    "return-type": "json",
+    "interval": 1800,
+    "on-click": "uwsm app -- wezterm start -- paru -Syu"
+  },
+
+  "privacy": {
+    "icon-spacing": 4,
+    "icon-size": 14,
+    "modules": [
+      { "type": "screenshare", "tooltip": true },
+      { "type": "audio-in", "tooltip": true }
+    ]
+  },
+  "tray": {
+    "icon-size": 15,
+    "spacing": 6
+  },
+  "battery": {
+    "states": {
+      "warning": 25,
+      "critical": 12
+    },
+    "format": "{icon} {capacity}%",
+    "format-charging": "󰂄 {capacity}%",
+    "format-plugged": " {capacity}%",
+    "format-icons": ["󰂎", "󰁺", "󰁼", "󰁾", "󰂀", "󰂂", "󰁹"]
+  },
+
+  "custom/mode": {
+    "exec": "hypr-mode-status",
+    "return-type": "json",
+    "signal": 8,
+    "on-click": "hypr-mode-toggle"
+  },
+  "custom/power": {
+    "format": "⏻",
+    "tooltip-format": "Power Menu",
+    "on-click": "hypr-powermenu"
+  }
+}

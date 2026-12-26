@@ -1,0 +1,150 @@
+/* Standalone Waybar Layout 11 — Static 'Agency' Palette */
+
+@define-color bar-bg    rgba(4, 8, 15, 0);
+@define-color main-bg   rgba(8, 15, 29, 0.88);
+@define-color sub-bg    rgba(22, 38, 63, 0.90);
+@define-color main-fg   #d2dff2;
+@define-color border-c  rgba(59, 130, 246, 0.45);
+@define-color act-bg    #3b82f6;
+@define-color act-fg    #051022;
+@define-color hvr-bg    #69adf4;
+@define-color hvr-fg    #051022;
+@define-color warn-c    #c9a227;
+@define-color crit-c    #ef4444;
+
+* {
+  border: none;
+  font-family: "JetBrainsMono Nerd Font", monospace;
+  font-size: 12px;
+  font-weight: 600;
+  min-height: 0;
+}
+
+window#waybar {
+  background: @bar-bg;
+  color: @main-fg;
+}
+
+tooltip {
+  background: @main-bg;
+  color: @main-fg;
+  border: 1px solid @act-bg;
+  border-radius: 6px;
+}
+
+/* Outer Floating Pills */
+#pill.left1,
+#pill.left2,
+#pill.left3,
+#pill.center,
+#pill.right1,
+#pill.right2,
+#pill.right3 {
+  background: @main-bg;
+  border: 1px solid @border-c;
+  border-radius: 10px;
+  margin: 4px 3px 0 3px;
+  padding: 2px 8px;
+}
+
+/* Shared module spacing */
+#cpu,
+#memory,
+#temperature,
+#idle_inhibitor,
+#backlight,
+#network,
+#pulseaudio,
+#custom-updates,
+#privacy,
+#tray,
+#battery,
+#custom-mode,
+#custom-power,
+#window {
+  padding: 0 6px;
+  color: @main-fg;
+}
+
+/* Nested Date + Time Parent Pill (calendar tooltip on parent hover; no click/individual hover) */
+#datetime {
+  background: @sub-bg;
+  border-radius: 8px;
+  margin: 2px 2px;
+  padding: 0 2px;
+}
+
+#clock.date,
+#clock.time {
+  background: @main-bg;
+  color: @main-fg;
+  border-radius: 6px;
+  margin: 2px 2px;
+  padding: 0 7px;
+}
+
+#clock.date {
+  color: @hvr-bg;
+}
+
+/* Explicitly disable individual hover visual changes on date/time pills */
+#clock.date:hover,
+#clock.time:hover {
+  background: @main-bg;
+}
+
+/* Workspaces */
+#workspaces button {
+  padding: 0 6px;
+  margin: 2px 1px;
+  border-radius: 6px;
+  color: @main-fg;
+  background: transparent;
+}
+
+#workspaces button.active {
+  background: @act-bg;
+  color: @act-fg;
+}
+
+#workspaces button:hover {
+  background: @hvr-bg;
+  color: @hvr-fg;
+}
+
+/* Taskbar */
+#taskbar button {
+  padding: 0 4px;
+  margin: 2px 1px;
+  border-radius: 6px;
+}
+
+#taskbar button.active {
+  background: @sub-bg;
+}
+
+/* Status accents */
+#custom-mode.hypr {
+  color: @act-bg;
+}
+
+#custom-mode.powersaver {
+  color: @warn-c;
+}
+
+#battery.warning {
+  color: @warn-c;
+}
+
+#battery.critical,
+#temperature.critical {
+  color: @crit-c;
+}
+
+#custom-power {
+  color: @hvr-bg;
+}
+
+#custom-power:hover {
+  color: @crit-c;
+}
