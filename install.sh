@@ -8,6 +8,7 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=scripts/lib.sh
 source "$ROOT_DIR/scripts/lib.sh"
 
+ORIG_ARGS=("$@")
 CORE_ONLY=0
 DOTFILES_ONLY=0
 DRY_RUN=0
@@ -52,6 +53,74 @@ fi
 
 export CORE_ONLY DOTFILES_ONLY DRY_RUN NVIM_MODE
 
+# Save full stdout + stderr to a timestamped log file in $HOME.
+# Uses only bash + coreutils (tee, date), which are always present on minimal Arch.
+# Stdin (fd 0) and /dev/tty remain untouched so sudo/chsh password prompts and
+# interactive prompts work normally without logging passwords.
+LOG_FILE="$HOME/kadex-install-$(date +%Y%m%d_%H%M%S).log"
+export KADEX_LOG_FILE="$LOG_FILE"
+TEE_PID=""
+SUDO_KEEPALIVE_PID=""
+LOG_ACTIVE=0
+
+cleanup() {
+    local rc=$?
+    trap - EXIT
+    if [[ -n "$SUDO_KEEPALIVE_PID" ]]; then
+        kill "$SUDO_KEEPALIVE_PID" 2>/dev/null || true
+        wait "$SUDO_KEEPALIVE_PID" 2>/dev/null || true
+    fi
+    if [[ "$LOG_ACTIVE" -eq 1 ]]; then
+        echo ""
+        echo "=============================================================================="
+        echo "Finished: $(date -Is 2>/dev/null || date)"
+        echo "Exit    : $rc"
+        echo "Log file: $LOG_FILE"
+        echo "=============================================================================="
+        if [[ "$rc" -ne 0 ]]; then
+            log_err "kaDEX installation failed (exit code $rc). Full log saved to: $LOG_FILE"
+        else
+            log_ok "Full install log saved to: $LOG_FILE"
+        fi
+        # Restore original stdout/stderr so tee gets EOF and flushes completely before exit
+        exec 1>&3 2>&4 3>&- 4>&-
+        if [[ -n "$TEE_PID" ]]; then
+            wait "$TEE_PID" 2>/dev/null || true
+        fi
+    fi
+    exit "$rc"
+}
+trap cleanup EXIT
+
+if touch "$LOG_FILE" 2>/dev/null; then
+    exec 3>&1 4>&2
+    if command -v tee >/dev/null 2>&1; then
+        exec > >(tee -a "$LOG_FILE") 2>&1
+        TEE_PID=$!
+    else
+        printf '    [warn] tee not found; redirecting all output directly to %s\n' "$LOG_FILE" >&3
+        exec >>"$LOG_FILE" 2>&1
+    fi
+    LOG_ACTIVE=1
+    # Re-source lib.sh so color detection reflects the redirected stdout (clean log file)
+    # shellcheck source=scripts/lib.sh
+    source "$ROOT_DIR/scripts/lib.sh"
+    {
+        echo "=============================================================================="
+        echo "kaDEX Install Log"
+        echo "Started : $(date -Is 2>/dev/null || date)"
+        echo "Command : $0 ${ORIG_ARGS[*]:-}"
+        echo "User    : ${USER:-$(id -un)} (EUID=$EUID)"
+        echo "Host    : $(uname -a)"
+        echo "Repo    : $ROOT_DIR (commit: $(git -C "$ROOT_DIR" rev-parse --short HEAD 2>/dev/null || echo 'unknown'))"
+        echo "Flags   : CORE_ONLY=$CORE_ONLY DOTFILES_ONLY=$DOTFILES_ONLY DRY_RUN=$DRY_RUN NVIM_MODE=${NVIM_MODE:-<prompt>}"
+        echo "Log file: $LOG_FILE"
+        echo "=============================================================================="
+    }
+else
+    log_warn "Could not create log file at $LOG_FILE; continuing without file logging."
+fi
+
 printf '%b%b' "$C_BOLD" "$C_BLUE"
 cat <<'EOF'
   _         ____  _______  __
@@ -71,6 +140,19 @@ if [[ "$DOTFILES_ONLY" -eq 1 ]]; then
     log_info "Running in --dotfiles-only mode."
     "$ROOT_DIR/scripts/40-stow.sh"
 else
+    # Authenticate sudo once upfront and keep credentials alive across long builds
+    if [[ "$DRY_RUN" -eq 0 && "$EUID" -ne 0 && -f /etc/arch-release ]] && command -v sudo >/dev/null 2>&1; then
+        log_info "Authenticating sudo (keepalive active for the duration of the install)..."
+        sudo -v
+        (
+            while true; do
+                sleep 60
+                sudo -n true 2>/dev/null || exit 0
+            done
+        ) </dev/null >/dev/null 2>&1 &
+        SUDO_KEEPALIVE_PID=$!
+    fi
+
     "$ROOT_DIR/scripts/00-preflight.sh"
     "$ROOT_DIR/scripts/10-paru.sh"
     "$ROOT_DIR/scripts/20-packages.sh"

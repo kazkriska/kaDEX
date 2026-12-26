@@ -13,10 +13,11 @@ log_step "Phase 4/5 — System Services, greetd & Login Shell"
 log_info "Installing /etc/greetd/config.toml..."
 run_cmd sudo install -Dm644 "$ROOT_DIR/system/etc/greetd/config.toml" /etc/greetd/config.toml
 
-# 2. Enable essential system services
+# 2. Enable essential system services (enabled for next boot without --now to avoid
+#    disrupting active minimal-install networking or failing if Bluetooth hardware is absent)
 log_info "Enabling NetworkManager, bluetooth, and greetd..."
-run_cmd sudo systemctl enable --now NetworkManager.service
-run_cmd sudo systemctl enable --now bluetooth.service
+run_cmd sudo systemctl enable NetworkManager.service
+run_cmd sudo systemctl enable bluetooth.service
 run_cmd sudo systemctl disable sddm.service 2>/dev/null || true
 run_cmd sudo systemctl enable greetd.service
 
@@ -43,9 +44,10 @@ fi
 # 5. Set Fish as default login shell
 if command -v fish >/dev/null 2>&1; then
     fish_bin="$(command -v fish)"
-    if [[ "${SHELL:-}" != "$fish_bin" ]]; then
-        log_info "Setting default login shell to $fish_bin..."
-        run_cmd chsh -s "$fish_bin"
+    current_shell="$(getent passwd "$USER" | cut -d: -f7)"
+    if [[ "$current_shell" != "$fish_bin" ]]; then
+        log_info "Setting default login shell for $USER to $fish_bin..."
+        run_cmd sudo chsh -s "$fish_bin" "$USER"
     else
         log_ok "Default shell is already $fish_bin."
     fi

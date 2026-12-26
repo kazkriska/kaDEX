@@ -42,6 +42,7 @@ CONFLICT_PATHS=(
     ".config/kitty"
     ".config/uwsm"
     ".config/gtk-3.0/settings.ini"
+    ".config/gtk-4.0"
     ".config/qt6ct"
     ".config/Kvantum"
     ".config/autostart/com.onepassword.OnePassword.desktop"
@@ -69,11 +70,18 @@ done
 log_info "Stowing ${#PACKAGES[@]} packages into $HOME..."
 for pkg in "${PACKAGES[@]}"; do
     log_info "  stow $pkg"
-    run_cmd stow --dir="$DOTFILES_DIR" --target="$HOME" --restow "$pkg"
+    if [[ "$pkg" == "fish" ]]; then
+        # Use --no-folding so ~/.config/fish/{conf.d,functions,...} stay real directories
+        # and 'fisher update' writes plugins into $HOME instead of dirtying the git repo.
+        run_cmd stow --no-folding --dir="$DOTFILES_DIR" --target="$HOME" --restow "$pkg"
+    else
+        run_cmd stow --dir="$DOTFILES_DIR" --target="$HOME" --restow "$pkg"
+    fi
 done
 
-# Link GTK-4.0 theme directory
-run_cmd ln -sfn "$HOME/.local/share/themes/Agency/gtk-4.0" "$HOME/.config/gtk-4.0"
+# Link GTK-4.0 theme directory (-T ensures it replaces the target path rather than nesting inside it)
+run_cmd mkdir -p "$HOME/.config"
+run_cmd ln -sfnT "$HOME/.local/share/themes/Agency/gtk-4.0" "$HOME/.config/gtk-4.0"
 
 # 4. Optional Neovim Configuration (interactive 3-way prompt unless --nvim=MODE passed)
 nvim_choice="${NVIM_MODE:-}"

@@ -3,22 +3,22 @@
 
 # --- Browsers & Comms ---
 chromium
-tor-browser-bin
-ayugram-desktop-git
-signal-desktop
+#tor-browser-bin
+#ayugram-desktop-git
+#signal-desktop
 
 # --- Productivity, Notes & Media ---
 obsidian
 shotcut
 ark
 filelight
-gnome-disk-utility
-balena-etcher
+#gnome-disk-utility
+#balena-etcher
 
 # --- Dev, Containers & Git ---
 visual-studio-code-bin
 antigravity
-deepseek-harness-desktop
+#deepseek-harness-desktop
 docker
 docker-buildx
 docker-compose
@@ -30,14 +30,14 @@ shellcheck
 systemctl-tui
 
 # --- Security, Networking & Homelab ---
-1password
+#1password
 kleopatra
 tailscale
 remmina
 freerdp
 filezilla
 nmap
-whosthere-bin
+#whosthere-bin
 
 # --- Hardware, Input & Utilities ---
 ddcui
